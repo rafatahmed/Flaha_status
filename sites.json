@@ -1,0 +1,10 @@
+{
+  "timeoutMs": 15000,
+  "slowMs": 3000,
+  "sites": [
+    { "id": "website",   "name": "Flaha Website", "nameAr": "موقع فلاحة",       "group": "Website",  "url": "https://flaha.org" },
+    { "id": "flahacalc", "name": "FlahaCalc",     "nameAr": "فلاحة كالك",       "group": "Web Apps", "url": "https://flahacalc.flaha.org" },
+    { "id": "flahafast", "name": "FlahaFast",     "nameAr": "فلاحة فاست",       "group": "Web Apps", "url": "https://flahafast.flaha.org" },
+    { "id": "flahasoil", "name": "FlahaSoil",     "nameAr": "فلاحة سويل",       "group": "Web Apps", "url": "https://flahasoil.flaha.org" }
+  ]
+}

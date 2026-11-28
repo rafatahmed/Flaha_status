@@ -1,0 +1,38 @@
+name: Deploy page
+
+# Deploys the page only when the page itself changes. The live data is read
+# straight from the repo (raw.githubusercontent.com), so the 5-minute data
+# commits never trigger a rebuild and never hit GitHub Pages' build limits.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['data/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build site
+        run: |
+          mkdir _site
+          cp index.html favicon.svg CNAME _site/
+          cp -r data _site/data
+          sed -i "s#__DATA_REPO__#${{ github.repository }}/${{ github.ref_name }}#" _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+      - id: deployment
+        uses: actions/deploy-pages@v4

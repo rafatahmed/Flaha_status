@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flaha Status</title>
+<meta name="description" content="Live status of the Flaha website and web apps.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f5ef; --surface: #ffffff; --ink: #1d2a21; --muted: #66736a; --line: #e3e4da;
+    --brand: #1f5f3a; --brand-soft: #e7f0e2;
+    --up: #2f9e5b; --up-soft: #e3f4ea; --slow: #d49a1c; --slow-soft: #fbf1db; --down: #d1453b; --down-soft: #fbe6e4;
+    --none: #dcdcd2;
+    --radius: 14px;
+    font-family: Inter, "IBM Plex Sans Arabic", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101511; --surface: #171e19; --ink: #e8ede6; --muted: #93a096; --line: #263029;
+      --brand: #7cc596; --brand-soft: #1c2a20;
+      --up-soft: #16301f; --slow-soft: #33290f; --down-soft: #3a1714; --none: #2c352e;
+    }
+  }
+  [dir="rtl"] { font-family: "IBM Plex Sans Arabic", Inter, system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+  .logo img { width: 34px; height: 34px; }
+  .logo span { color: var(--muted); font-weight: 500; }
+  .lang { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  .lang:hover { border-color: var(--brand); }
+
+  .banner { display: flex; align-items: center; gap: 14px; padding: 20px 22px; border-radius: var(--radius); background: var(--up-soft); margin-bottom: 8px; }
+  .banner.degraded { background: var(--slow-soft); } .banner.down { background: var(--down-soft); } .banner.unknown { background: var(--surface); }
+  .banner h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+  .banner p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+  .meta { color: var(--muted); font-size: 13px; margin: 0 4px 28px; }
+
+  .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--up); box-shadow: 0 0 0 4px color-mix(in srgb, var(--up) 22%, transparent); }
+  .dot.degraded { background: var(--slow); box-shadow: 0 0 0 4px color-mix(in srgb, var(--slow) 22%, transparent); }
+  .dot.down { background: var(--down); box-shadow: 0 0 0 4px color-mix(in srgb, var(--down) 22%, transparent); animation: pulse 1.6s infinite; }
+  .dot.unknown { background: var(--none); box-shadow: none; }
+  .banner .dot { width: 16px; height: 16px; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--down) 8%, transparent); } }
+  @media (prefers-reduced-motion: reduce) { .dot.down { animation: none; } }
+
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin: 32px 4px 10px; }
+  [dir="rtl"] h2 { letter-spacing: 0; text-transform: none; font-size: 14px; }
+  .group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .svc { padding: 18px 22px; }
+  .svc + .svc { border-top: 1px solid var(--line); }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .name { font-weight: 600; }
+  .name a { color: inherit; text-decoration: none; } .name a:hover { text-decoration: underline; }
+  .state { margin-inline-start: auto; font-size: 14px; font-weight: 500; color: var(--up); white-space: nowrap; }
+  .state.degraded { color: var(--slow); } .state.down { color: var(--down); } .state.unknown { color: var(--muted); }
+  .detail { color: var(--muted); font-size: 13px; margin: 4px 0 0 24px; }
+  [dir="rtl"] .detail { margin: 4px 24px 0 0; }
+  .detail b { color: var(--down); font-weight: 500; }
+
+  .bars { display: flex; gap: 2px; height: 30px; margin: 14px 0 6px; }
+  .bars i { flex: 1; border-radius: 2px; background: var(--none); min-width: 2px; }
+  .bars i.u { background: var(--up); } .bars i.s { background: var(--slow); } .bars i.d { background: var(--down); }
+  .bars i:hover { opacity: .7; }
+  .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .scale b { color: var(--ink); font-weight: 500; }
+  .spark { margin-top: 10px; display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+  .spark svg { flex: 1; height: 28px; }
+  .spark path { fill: none; stroke: var(--brand); stroke-width: 1.5; }
+  .spark .area { fill: var(--brand-soft); stroke: none; }
+
+  .incidents { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .inc { padding: 14px 22px; display: flex; gap: 12px; align-items: baseline; font-size: 14px; }
+  .inc + .inc { border-top: 1px solid var(--line); }
+  .inc .when { color: var(--muted); font-size: 13px; margin-inline-start: auto; white-space: nowrap; }
+  .inc .err { color: var(--muted); }
+  .tag { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--down-soft); color: var(--down); font-weight: 500; white-space: nowrap; }
+  .tag.ok { background: var(--up-soft); color: var(--up); }
+  .empty { padding: 18px 22px; color: var(--muted); font-size: 14px; }
+  footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--brand); }
+  @media (max-width: 560px) { .inc { flex-wrap: wrap; } .inc .when { margin-inline-start: 0; width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="https://flaha.org"><img src="favicon.svg" alt=""> Flaha <span data-t="status">Status</span></a>
+    <button class="lang" id="lang" type="button">العربية</button>
+  </header>
+
+  <div class="banner unknown" id="banner"><span class="dot unknown"></span><div><h1 data-t="loading">Checking services…</h1><p></p></div></div>
+  <div class="meta" id="meta"></div>
+
+  <div id="groups"></div>
+
+  <h2 data-t="incidents">Recent incidents</h2>
+  <div class="incidents" id="incidents"><div class="empty">…</div></div>
+
+  <footer><span data-t="footer">Checked automatically every 5 minutes.</span> · <a href="https://flaha.org">flaha.org</a></footer>
+</div>
+
+<script>
+// Replaced at deploy time with "owner/repo/branch" so live data comes from the repo
+// without redeploying the page. Locally it stays as-is and ./data/ is used.
+const DATA_REPO = '__DATA_REPO__';
+const DATA_URL = DATA_REPO.startsWith('__') ? 'data/' : `https://raw.githubusercontent.com/${DATA_REPO}/data/`;
+
+const T = {
+  en: {
+    status: 'Status', loading: 'Checking services…', incidents: 'Recent incidents', footer: 'Checked automatically every 5 minutes.',
+    allUp: 'All systems operational', someDown: n => `${n} service${n > 1 ? 's are' : ' is'} down`, slow: 'Some services are slow',
+    allDown: 'All services are down', up: 'Operational', degraded: 'Slow', down: 'Down', unknown: 'No data',
+    since: 'since', updated: 'Last checked', ago: 'ago', uptime: 'uptime', daysAgo: '90 days ago', today: 'Today',
+    resp: '24h response', noInc: 'No incidents recorded.', ongoing: 'Ongoing', resolved: 'Resolved', lasted: 'lasted',
+    noData: 'No data yet', stale: 'Monitor has not reported for a while — data may be out of date.',
+    groups: { Website: 'Website', 'Web Apps': 'Web apps' }, toggle: 'العربية', loadErr: 'Could not load status data.',
+    min: 'min', h: 'h', d: 'd', just: 'just now',
+  },
+  ar: {
+    status: 'الحالة', loading: 'جارٍ فحص الخدمات…', incidents: 'الأعطال الأخيرة', footer: 'يتم الفحص تلقائياً كل 5 دقائق.',
+    allUp: 'جميع الأنظمة تعمل', someDown: n => n === 1 ? 'خدمة واحدة متوقفة' : `${n} خدمات متوقفة`, slow: 'بعض الخدمات بطيئة',
+    allDown: 'جميع الخدمات متوقفة', up: 'تعمل', degraded: 'بطيئة', down: 'متوقفة', unknown: 'لا توجد بيانات',
+    since: 'منذ', updated: 'آخر فحص', ago: '', uptime: 'وقت التشغيل', daysAgo: 'قبل 90 يوماً', today: 'اليوم',
+    resp: 'زمن الاستجابة (24 ساعة)', noInc: 'لا توجد أعطال مسجلة.', ongoing: 'مستمر', resolved: 'تم الحل', lasted: 'المدة',
+    noData: 'لا توجد بيانات بعد', stale: 'لم يرسل المراقب بيانات منذ فترة — قد تكون البيانات قديمة.',
+    groups: { Website: 'الموقع', 'Web Apps': 'تطبيقات الويب' }, toggle: 'English', loadErr: 'تعذر تحميل بيانات الحالة.',
+    min: 'د', h: 'س', d: 'ي', just: 'الآن',
+  },
+};
+let lang = localStorage.getItem('flaha-status-lang') || (navigator.language?.startsWith('ar') ? 'ar' : 'en');
+let data = null;
+const $ = s => document.querySelector(s);
+const ERR_AR = {
+  'DNS lookup failed': 'فشل العثور على النطاق (DNS)', 'Connection refused': 'تم رفض الاتصال', 'Connection reset': 'انقطع الاتصال',
+  'Connection timed out': 'انتهت مهلة الاتصال', 'SSL certificate expired': 'انتهت صلاحية شهادة SSL',
+  'SSL certificate invalid for domain': 'شهادة SSL غير صالحة للنطاق', 'Self-signed SSL certificate': 'شهادة SSL موقعة ذاتياً',
+  'SSL certificate not trusted': 'شهادة SSL غير موثوقة', 'Unexpected page content': 'محتوى الصفحة غير متوقع',
+};
+const errText = e => lang !== 'ar' || !e ? e : ERR_AR[e] || e.replace(/^No response within (\d+)s$/, 'لا استجابة خلال $1 ثانية').replace(/^HTTP (\d+)$/, 'خطأ HTTP $1');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function dur(ms) {
+  const t = T[lang], m = Math.max(0, Math.round(ms / 60000));
+  if (m < 1) return t.just;
+  if (m < 60) return `${m} ${t.min}`;
+  const h = Math.floor(m / 60);
+  if (h < 48) return `${h} ${t.h} ${m % 60 ? (m % 60) + ' ' + t.min : ''}`.trim();
+  return `${Math.floor(h / 24)} ${t.d}`;
+}
+const ago = iso => { const s = dur(Date.now() - Date.parse(iso)); return lang === 'ar' ? (s === T.ar.just ? s : `منذ ${s}`) : (s === T.en.just ? s : `${s} ago`); };
+const fmtDate = iso => new Date(iso).toLocaleString(lang === 'ar' ? 'ar' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+async function load() {
+  const get = f => fetch(DATA_URL + f + '?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  try {
+    const [sites, status, history, incidents] = await Promise.all([get('sites.json'), get('status.json'), get('history.json'), get('incidents.json')]);
+    data = { sites: sites.sites, status, history, incidents };
+  } catch (e) {
+    console.error(e);
+    if (!data) { $('#banner h1').textContent = T[lang].loadErr; return; }
+  }
+  render();
+}
+
+function render() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(el => { if (typeof t[el.dataset.t] === 'string') el.textContent = t[el.dataset.t]; });
+  $('#lang').textContent = t.toggle;
+  if (!data) return;
+  const { sites, status, history, incidents } = data;
+  const st = id => status.sites?.[id]?.status || 'unknown';
+
+  // Overall banner
+  const states = sites.map(s => st(s.id));
+  const nDown = states.filter(s => s === 'down').length;
+  const overall = nDown ? 'down' : states.includes('degraded') ? 'degraded' : states.includes('unknown') ? 'unknown' : 'up';
+  const title = nDown === sites.length ? t.allDown : nDown ? t.someDown(nDown) : overall === 'degraded' ? t.slow : overall === 'unknown' ? t.noData : t.allUp;
+  const stale = status.updated && Date.now() - Date.parse(status.updated) > 30 * 60000;
+  $('#banner').className = 'banner ' + overall;
+  $('#banner').innerHTML = `<span class="dot ${overall}"></span><div><h1>${esc(title)}</h1><p>${stale ? esc(t.stale) : ''}</p></div>`;
+  $('#meta').textContent = status.updated ? `${t.updated}: ${ago(status.updated)} · ${fmtDate(status.updated)}` : '';
+  document.title = (nDown ? '🔴 ' : '') + 'Flaha Status';
+
+  // Service groups
+  const groups = {};
+  sites.forEach(s => (groups[s.group || 'Services'] ??= []).push(s));
+  const days = [...Array(90)].map((_, i) => new Date(Date.now() - (89 - i) * 864e5).toISOString().slice(0, 10));
+  $('#groups').innerHTML = Object.entries(groups).map(([g, list]) => `
+    <h2>${esc(t.groups[g] || g)}</h2>
+    <div class="group">${list.map(s => {
+      const cur = status.sites?.[s.id] || {}, state = st(s.id), h = history[s.id] || { checks: [], days: {} };
+      let n = 0, up = 0;
+      const bars = days.map(d => {
+        const x = h.days[d];
+        if (!x) return `<i title="${d} — ${esc(t.noData)}"></i>`;
+        n += x.n; up += x.up;
+        const pct = x.up / x.n * 100;
+        return `<i class="${pct >= 99.5 ? 'u' : pct >= 95 ? 's' : 'd'}" title="${d} — ${pct.toFixed(1)}% ${esc(t.uptime)}"></i>`;
+      }).join('');
+      const uptime = n ? (up / n * 100).toFixed(2) + '%' : '—';
+      const name = lang === 'ar' && s.nameAr ? s.nameAr : s.name;
+      const detail = state === 'down'
+        ? `<b>${esc(errText(cur.error))}</b> · ${esc(t.since)} ${esc(fmtDate(cur.since))} (${esc(dur(Date.now() - Date.parse(cur.since)))})`
+        : cur.ms ? `${cur.ms} ms · ${esc(new URL(s.url).host)}` : esc(new URL(s.url).host);
+      return `<div class="svc">
+        <div class="row"><span class="dot ${state}"></span><span class="name"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(name)}</a></span><span class="state ${state}">${esc(t[state])}</span></div>
+        <div class="detail">${detail}</div>
+        <div class="bars" role="img" aria-label="${esc(name)} 90-day ${esc(t.uptime)} ${uptime}">${bars}</div>
+        <div class="scale"><span>${esc(t.daysAgo)}</span><span><b>${uptime}</b> ${esc(t.uptime)}</span><span>${esc(t.today)}</span></div>
+        ${spark(h.checks)}
+      </div>`;
+    }).join('')}</div>`).join('');
+
+  // Incidents
+  const list = incidents.slice(0, 15);
+  $('#incidents').innerHTML = list.length ? list.map(i => {
+    const s = sites.find(x => x.id === i.site), name = s ? (lang === 'ar' && s.nameAr ? s.nameAr : s.name) : i.name;
+    const end = i.end ? Date.parse(i.end) : Date.now();
+    return `<div class="inc"><span class="tag ${i.end ? 'ok' : ''}">${esc(i.end ? t.resolved : t.ongoing)}</span>
+      <span><b>${esc(name)}</b> — <span class="err">${esc(errText(i.error))}</span></span>
+      <span class="when">${esc(fmtDate(i.start))} · ${esc(t.lasted)} ${esc(dur(end - Date.parse(i.start)))}</span></div>`;
+  }).join('') : `<div class="empty">${esc(t.noInc)}</div>`;
+}
+
+function spark(checks) {
+  const pts = checks.filter(c => c.s !== 'd').map(c => c.ms);
+  if (pts.length < 2) return '';
+  const W = 300, H = 28, max = Math.max(...pts), min = Math.min(...pts), span = max - min || 1;
+  const xy = checks.map((c, i) => [i / (checks.length - 1) * W, c.s === 'd' ? null : H - 2 - (c.ms - min) / span * (H - 4)]);
+  let d = '', pen = false;
+  xy.forEach(([x, y]) => { if (y === null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; pen = true; });
+  const avg = Math.round(pts.reduce((a, b) => a + b, 0) / pts.length);
+  return `<div class="spark"><span>${esc(T[lang].resp)}</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg><span>~${avg} ms</span></div>`;
+}
+
+$('#lang').addEventListener('click', () => { lang = lang === 'en' ? 'ar' : 'en'; localStorage.setItem('flaha-status-lang', lang); render(); });
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>
