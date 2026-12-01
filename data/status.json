@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T00:19:28.169Z",
+ "updated": "2026-12-01T16:17:44.697Z",
  "sites": {
   "website": {
    "status": "down",
@@ -7,7 +7,7 @@
    "code": 0,
    "ms": 253,
    "error": "Connection timed out",
-   "checked": "2026-12-01T00:19:28.169Z"
+   "checked": "2026-12-01T16:17:44.697Z"
   },
   "flahacalc": {
    "status": "down",
@@ -15,7 +15,7 @@
    "code": 0,
    "ms": 10494,
    "error": "Connection timed out",
-   "checked": "2026-12-01T00:19:28.169Z"
+   "checked": "2026-12-01T16:17:44.697Z"
   },
   "flahafast": {
    "status": "down",
@@ -23,7 +23,7 @@
    "code": 0,
    "ms": 10495,
    "error": "Connection timed out",
-   "checked": "2026-12-01T00:19:28.169Z"
+   "checked": "2026-12-01T16:17:44.697Z"
   },
   "flahasoil": {
    "status": "down",
@@ -31,7 +31,7 @@
    "code": 0,
    "ms": 253,
    "error": "Connection timed out",
-   "checked": "2026-12-01T00:19:28.169Z"
+   "checked": "2026-12-01T16:17:44.697Z"
   }
  }
 }
