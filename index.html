@@ -103,7 +103,7 @@
   <h2 data-t="incidents">Recent incidents</h2>
   <div class="incidents" id="incidents"><div class="empty">…</div></div>
 
-  <footer><span data-t="footer">Checked automatically every 5 minutes.</span> · <a href="https://flaha.org">flaha.org</a></footer>
+  <footer><span data-t="footer">Checked automatically every hour.</span> · <a href="https://flaha.org">flaha.org</a></footer>
 </div>
 
 <script>
@@ -114,7 +114,7 @@ const DATA_URL = DATA_REPO.startsWith('__') ? 'data/' : `https://raw.githubuserc
 
 const T = {
   en: {
-    status: 'Status', loading: 'Checking services…', incidents: 'Recent incidents', footer: 'Checked automatically every 5 minutes.',
+    status: 'Status', loading: 'Checking services…', incidents: 'Recent incidents', footer: 'Checked automatically every hour.',
     allUp: 'All systems operational', someDown: n => `${n} service${n > 1 ? 's are' : ' is'} down`, slow: 'Some services are slow',
     allDown: 'All services are down', up: 'Operational', degraded: 'Slow', down: 'Down', unknown: 'No data',
     since: 'since', updated: 'Last checked', ago: 'ago', uptime: 'uptime', daysAgo: '90 days ago', today: 'Today',
@@ -124,7 +124,7 @@ const T = {
     min: 'min', h: 'h', d: 'd', just: 'just now',
   },
   ar: {
-    status: 'الحالة', loading: 'جارٍ فحص الخدمات…', incidents: 'الأعطال الأخيرة', footer: 'يتم الفحص تلقائياً كل 5 دقائق.',
+    status: 'الحالة', loading: 'جارٍ فحص الخدمات…', incidents: 'الأعطال الأخيرة', footer: 'يتم الفحص تلقائياً كل ساعة.',
     allUp: 'جميع الأنظمة تعمل', someDown: n => n === 1 ? 'خدمة واحدة متوقفة' : `${n} خدمات متوقفة`, slow: 'بعض الخدمات بطيئة',
     allDown: 'جميع الخدمات متوقفة', up: 'تعمل', degraded: 'بطيئة', down: 'متوقفة', unknown: 'لا توجد بيانات',
     since: 'منذ', updated: 'آخر فحص', ago: '', uptime: 'وقت التشغيل', daysAgo: 'قبل 90 يوماً', today: 'اليوم',
@@ -184,7 +184,7 @@ function render() {
   const nDown = states.filter(s => s === 'down').length;
   const overall = nDown ? 'down' : states.includes('degraded') ? 'degraded' : states.includes('unknown') ? 'unknown' : 'up';
   const title = nDown === sites.length ? t.allDown : nDown ? t.someDown(nDown) : overall === 'degraded' ? t.slow : overall === 'unknown' ? t.noData : t.allUp;
-  const stale = status.updated && Date.now() - Date.parse(status.updated) > 30 * 60000;
+  const stale = status.updated && Date.now() - Date.parse(status.updated) > 3 * 3600000;
   $('#banner').className = 'banner ' + overall;
   $('#banner').innerHTML = `<span class="dot ${overall}"></span><div><h1>${esc(title)}</h1><p>${stale ? esc(t.stale) : ''}</p></div>`;
   $('#meta').textContent = status.updated ? `${t.updated}: ${ago(status.updated)} · ${fmtDate(status.updated)}` : '';

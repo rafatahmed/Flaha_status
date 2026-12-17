@@ -1,7 +1,7 @@
 name: Deploy page
 
 # Deploys the page only when the page itself changes. The live data is read
-# straight from the repo (raw.githubusercontent.com), so the 5-minute data
+# straight from the repo (raw.githubusercontent.com), so the hourly data
 # commits never trigger a rebuild and never hit GitHub Pages' build limits.
 on:
   push:

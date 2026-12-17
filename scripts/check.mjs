@@ -1,14 +1,19 @@
-// Flaha Status monitor — run by GitHub Actions every 5 minutes.
+// Flaha Status monitor — run by GitHub Actions every hour.
 // Probes every site in sites.json, updates data/*.json, and opens/closes
 // GitHub Issues (and optional Telegram messages) when a site goes down/up.
 import fs from 'node:fs/promises';
+import net from 'node:net';
+
+// Node allows only 250 ms per address when a host has several (IPv4 + IPv6),
+// which would report a slow but healthy site as down.
+net.setDefaultAutoSelectFamilyAttemptTimeout(5000);
 
 const ROOT = new URL('../', import.meta.url);
 const DATA = new URL('data/', ROOT);
 const config = JSON.parse(await fs.readFile(new URL('sites.json', ROOT), 'utf8'));
 const TIMEOUT = config.timeoutMs ?? 15000;
 const SLOW = config.slowMs ?? 3000;
-const KEEP_CHECKS = 288;   // 24h of 5-minute checks
+const KEEP_CHECKS_MS = 24 * 3600000;   // response-time chart covers 24h
 const KEEP_DAYS = 90;
 const KEEP_INCIDENTS = 100;
 
@@ -135,7 +140,7 @@ for (const [site, r] of results) {
 
   const h = (history[site.id] ??= { checks: [], days: {} });
   h.checks.push({ t: iso, s: state[0], ms: r.ms });
-  h.checks = h.checks.slice(-KEEP_CHECKS);
+  h.checks = h.checks.filter(c => now - Date.parse(c.t) < KEEP_CHECKS_MS);
   const d = (h.days[day] ??= { n: 0, up: 0, ms: 0 });
   d.n++; if (r.ok) { d.up++; d.ms += r.ms; }
   h.days = Object.fromEntries(Object.entries(h.days).sort().slice(-KEEP_DAYS));
