@@ -30,8 +30,8 @@
   body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
   .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
-  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
-  .logo img { width: 34px; height: 34px; }
+  .logo { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 20px; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+  .logo img { width: 64px; height: 64px; }
   .logo span { color: var(--muted); font-weight: 500; }
   .lang { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; }
   .lang:hover { border-color: var(--brand); }
@@ -55,6 +55,11 @@
   .group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .svc { padding: 18px 22px; }
   .svc + .svc { border-top: 1px solid var(--line); }
+  .head { display: flex; align-items: center; gap: 16px; }
+  .head > div { flex: 1; min-width: 0; }
+  .svc-logo { width: 64px; height: 64px; flex: none; object-fit: contain; border-radius: 9px; }
+  .divisions { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin: 48px 0 0; padding: 0; list-style: none; }
+  .divisions img { width: 96px; height: 96px; display: block; }
   .row { display: flex; align-items: center; gap: 12px; }
   .name { font-weight: 600; }
   .name a { color: inherit; text-decoration: none; } .name a:hover { text-decoration: underline; }
@@ -83,15 +88,15 @@
   .tag { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--down-soft); color: var(--down); font-weight: 500; white-space: nowrap; }
   .tag.ok { background: var(--up-soft); color: var(--up); }
   .empty { padding: 18px 22px; color: var(--muted); font-size: 14px; }
-  footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: 13px; }
+  footer { margin-top: 24px; text-align: center; color: var(--muted); font-size: 13px; }
   footer a { color: var(--brand); }
-  @media (max-width: 560px) { .inc { flex-wrap: wrap; } .inc .when { margin-inline-start: 0; width: 100%; } }
+  @media (max-width: 560px) { .bars { gap: 1px; } .bars i { min-width: 1px; } .inc { flex-wrap: wrap; } .inc .when { margin-inline-start: 0; width: 100%; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <a class="logo" href="https://flaha.org"><img src="favicon.svg" alt=""> Flaha <span data-t="status">Status</span></a>
+    <a class="logo" href="https://flaha.org"><img src="logos/flaha.webp" width="64" height="64" alt="Flaha Agri Tech"> Flaha <span data-t="status">Status</span></a>
     <button class="lang" id="lang" type="button">العربية</button>
   </header>
 
@@ -102,6 +107,12 @@
 
   <h2 data-t="incidents">Recent incidents</h2>
   <div class="incidents" id="incidents"><div class="empty">…</div></div>
+
+  <ul class="divisions">
+    <li><img src="logos/flaha-ag.webp" width="96" height="96" loading="lazy" alt="Flaha AG, Agriculture"></li>
+    <li><img src="logos/flaha-la.webp" width="96" height="96" loading="lazy" alt="Flaha LA, Landscape Architecture"></li>
+    <li><img src="logos/flaha-pa.webp" width="96" height="96" loading="lazy" alt="Flaha PA, Precision Agriculture"></li>
+  </ul>
 
   <footer><span data-t="footer">Checked automatically every hour.</span> · <a href="https://flaha.org">flaha.org</a></footer>
 </div>
@@ -210,10 +221,12 @@ function render() {
       const name = lang === 'ar' && s.nameAr ? s.nameAr : s.name;
       const detail = state === 'down'
         ? `<b>${esc(errText(cur.error))}</b> · ${esc(t.since)} ${esc(fmtDate(cur.since))} (${esc(dur(Date.now() - Date.parse(cur.since)))})`
-        : cur.ms ? `${cur.ms} ms · ${esc(new URL(s.url).host)}` : esc(new URL(s.url).host);
+        : cur.ms ? `<bdi dir="ltr">${cur.ms} ms</bdi> · <bdi dir="ltr">${esc(new URL(s.url).host)}</bdi>` : esc(new URL(s.url).host);
       return `<div class="svc">
+        <div class="head">${s.logo ? `<img class="svc-logo" src="${esc(s.logo)}" width="64" height="64" alt="">` : ''}<div>
         <div class="row"><span class="dot ${state}"></span><span class="name"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(name)}</a></span><span class="state ${state}">${esc(t[state])}</span></div>
         <div class="detail">${detail}</div>
+        </div></div>
         <div class="bars" role="img" aria-label="${esc(name)} 90-day ${esc(t.uptime)} ${uptime}">${bars}</div>
         <div class="scale"><span>${esc(t.daysAgo)}</span><span><b>${uptime}</b> ${esc(t.uptime)}</span><span>${esc(t.today)}</span></div>
         ${spark(h.checks)}
@@ -239,7 +252,7 @@ function spark(checks) {
   let d = '', pen = false;
   xy.forEach(([x, y]) => { if (y === null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; pen = true; });
   const avg = Math.round(pts.reduce((a, b) => a + b, 0) / pts.length);
-  return `<div class="spark"><span>${esc(T[lang].resp)}</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg><span>~${avg} ms</span></div>`;
+  return `<div class="spark"><span>${esc(T[lang].resp)}</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg><span dir="ltr">~${avg} ms</span></div>`;
 }
 
 $('#lang').addEventListener('click', () => { lang = lang === 'en' ? 'ar' : 'en'; localStorage.setItem('flaha-status-lang', lang); render(); });

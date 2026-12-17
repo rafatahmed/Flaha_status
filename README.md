@@ -13,6 +13,7 @@ an email or GitHub mobile notification), and it closes on its own when the site 
 | `.github/workflows/monitor.yml` | Runs the check every hour. |
 | `.github/workflows/pages.yml` | Publishes the page when `index.html` changes. |
 | `index.html` | The status page (English and Arabic). |
+| `logos/` | Web-sized logos shown on the page. |
 | `data/` | Live results, written by the monitor. Don't edit by hand. |
 
 ## One-time setup
@@ -47,7 +48,7 @@ Add an entry to `sites.json`:
 { "id": "api", "name": "Flaha API", "nameAr": "واجهة فلاحة", "group": "Services", "url": "https://api.flaha.org/health" }
 ```
 
-Optional fields for each site are `slowMs` (marks the site "Slow" above this response
+Optional fields for each site are `logo` (an image in `logos/`), `slowMs` (marks the site "Slow" above this response
 time; the default is 3000), `timeoutMs`, and `expect` (text the page must contain, which
 catches "200 OK but broken" pages).
 
